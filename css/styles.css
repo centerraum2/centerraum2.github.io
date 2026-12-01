@@ -385,14 +385,18 @@ button, input { font: inherit; }
 .counselor-list {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0;
-  border-top: 1px solid var(--border-default);
+  gap: var(--space-lg);
 }
 .counselor {
-  padding: var(--space-xl) var(--space-xl) var(--space-xl) 0;
-  border-bottom: 1px solid var(--border-default);
+  padding: 32px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
 }
-.counselor:nth-child(even) { padding-left: var(--space-xl); padding-right: 0; border-left: 1px solid var(--border-default); }
+.counselor--yoon      { background: #EFE4D4; } /* pale sand / apricot */
+.counselor--bitna     { background: #F3E4E0; } /* dusty blush */
+.counselor--seonju    { background: #E7EBDF; } /* soft sage */
+.counselor--myeonghwa { background: #E4EBED; } /* misty blue */
+.counselor--imsuk     { background: #EDE8F0; } /* light lavender */
 .counselor-meta {
   display: flex;
   flex-wrap: wrap;
@@ -722,8 +726,8 @@ button, input { font: inherit; }
   .counselor-list { grid-template-columns: 1fr; }
   .counselor,
   .counselor:nth-child(even) {
-    padding: var(--space-xl) 0;
-    border-left: 0;
+    padding: 32px;
+    border-left: 1px solid var(--border-default);
   }
   .hero h1 { font-size: 34px; }
   .section { padding: 64px 0; }
