@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 100" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">RAUM 심리상담센터 라움</title>
+  <desc id="logoDesc">부설 트라우마연구소</desc>
+  <style>
+    @font-face {
+      font-family: "EB Garamond";
+      font-style: normal;
+      font-weight: 600;
+      src: url("../fonts/EBGaramond-500.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "Noto Serif KR";
+      font-style: normal;
+      font-weight: 400;
+      src: url("../fonts/NotoSerifKR-Regular.woff") format("woff");
+    }
+    @font-face {
+      font-family: "Pretendard";
+      font-style: normal;
+      font-weight: 500;
+      src: url("../fonts/Pretendard-Medium.woff2") format("woff2");
+    }
+    .raum {
+      font-family: "EB Garamond", "Palatino Linotype", Palatino, "Times New Roman", serif;
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      fill: #23211E;
+    }
+    .ko {
+      font-family: "Noto Serif KR", Georgia, serif;
+      font-size: 14px;
+      letter-spacing: 0.16em;
+      fill: #423E38;
+    }
+    .sub {
+      font-family: "Pretendard", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      fill: #6B655B;
+    }
+  </style>
+  <text class="raum" x="0" y="40">RAUM</text>
+  <text class="ko" x="2" y="66">심리상담센터 라움</text>
+  <text class="sub" x="2" y="88">부설 트라우마연구소</text>
+</svg>
