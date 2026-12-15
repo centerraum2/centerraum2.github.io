@@ -8,7 +8,7 @@
   function monthCells(ym) {
     var parts = ym.split('-');
     var firstDow = new Date(Date.UTC(+parts[0], +parts[1] - 1, 1)).getUTCDay();
-    var lead = (firstDow + 6) % 7;
+    var lead = firstDow;
     var start = Raum.addDays(ym + '-01', -lead);
     var cells = [];
     for (var i = 0; i < 42; i++) cells.push(Raum.addDays(start, i));
@@ -33,6 +33,7 @@
       url.searchParams.set('hl', 'ko');
       url.searchParams.set('showTitle', '0');
       url.searchParams.set('showPrint', '0');
+      url.searchParams.set('wkst', '1');
       return url.toString();
     }
     var src = url.searchParams.get('src');
@@ -54,7 +55,8 @@
       'ctz=Asia%2FSeoul',
       'hl=ko',
       'showTitle=0',
-      'showPrint=0'
+      'showPrint=0',
+      'wkst=1'
     ];
     list.forEach(function (cal) {
       if (!cal || !cal.id) return;
@@ -83,6 +85,7 @@
     url.searchParams.set('hl', 'ko');
     url.searchParams.set('showTitle', '0');
     url.searchParams.set('showPrint', '0');
+    url.searchParams.set('wkst', '1');
     return url.toString();
   }
 
@@ -194,11 +197,21 @@
       d.ics.forEach(function (ev) { if (ev.date) push(ev.date, 'ics'); });
       var parts = viewMonth.split('-');
       var title = parts[0] + '년 ' + Number(parts[1]) + '월';
-      var labels = ['월', '화', '수', '목', '금', '토', '일'];
+      var labels = [
+        { name: '일', cls: 'sun' },
+        { name: '월', cls: '' },
+        { name: '화', cls: '' },
+        { name: '수', cls: '' },
+        { name: '목', cls: '' },
+        { name: '금', cls: '' },
+        { name: '토', cls: 'sat' }
+      ];
       var grid = cells.map(function (date) {
         var inMonth = date.slice(0, 7) === viewMonth;
         var list = (byDay[date] || []);
-        var cls = 'cal-day' + (inMonth ? '' : ' out') + (date === today ? ' is-today' : '') + (date === selected ? ' selected' : '');
+        var dow = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8))).getUTCDay();
+        var weekend = dow === 0 ? ' sun' : dow === 6 ? ' sat' : '';
+        var cls = 'cal-day' + weekend + (inMonth ? '' : ' out') + (date === today ? ' is-today' : '') + (date === selected ? ' selected' : '');
         var dots = list.map(function (tag) { return '<i class="dot" data-tag="' + ctx.h(tag) + '"></i>'; }).join('');
         var names = dayEvents(d, date).slice(0, 2).map(function (row) {
           return '<span class="cal-label">' + (row.ev.time ? ctx.h(row.ev.time) + ' ' : '') + ctx.h(row.ev.title) + '</span>';
@@ -235,7 +248,7 @@
         '<button type="button" class="btn small" data-action="prev">이전 달</button>' +
         '<button type="button" class="btn small" data-action="today">오늘</button>' +
         '<button type="button" class="btn small" data-action="next">다음 달</button></div></div>' +
-        '<div class="cal-grid">' + labels.map(function (name) { return '<div class="cal-dow">' + name + '</div>'; }).join('') + '</div>' +
+        '<div class="cal-grid">' + labels.map(function (day) { return '<div class="cal-dow ' + day.cls + '">' + day.name + '</div>'; }).join('') + '</div>' +
         '<div class="cal-grid days">' + grid + '</div>' +
         '<p class="src-note">날짜를 누르면 그 날의 일정이 열립니다. 김해·동탄은 센터, 개인은 따로 표시합니다.</p>' +
         '<section class="block"><h3>' + ctx.h(ctx.formatMD(selected)) + ' 일정</h3>' +
