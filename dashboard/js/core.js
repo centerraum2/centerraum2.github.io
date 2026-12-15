@@ -163,6 +163,7 @@
     var storedVer = null;
     try { storedVer = JSON.parse(lsGet(verKey)); } catch (err) { storedVer = null; }
     var raw = lsGet(layKey);
+    lsRemove(PREFIX + 'mod:weather');
     if (storedVer !== config().version || !raw) {
       var fresh = defaultLayout();
       lsSet(layKey, JSON.stringify(fresh));
@@ -174,6 +175,7 @@
     var known = {};
     var clean = [];
     layout.forEach(function (item) {
+      // 예전에 저장한 배치에 빠진 모듈(날씨 등)이 남아 있어도 그리지 않습니다.
       if (!item || !registry[item.id] || known[item.id]) return;
       known[item.id] = true;
       clean.push({ id: item.id, on: !!item.on, size: item.size === 'full' ? 'full' : 'half' });

@@ -27,6 +27,14 @@
     var url;
     try { url = new URL(raw); } catch (err) { return ''; }
     if (url.protocol !== 'https:' || url.hostname !== 'calendar.google.com') return '';
+    if (url.pathname.indexOf('/calendar/embed') !== -1 && url.searchParams.get('src')) {
+      url.searchParams.set('mode', 'MONTH');
+      url.searchParams.set('ctz', 'Asia/Seoul');
+      url.searchParams.set('hl', 'ko');
+      url.searchParams.set('showTitle', '0');
+      url.searchParams.set('showPrint', '0');
+      return url.toString();
+    }
     var src = url.searchParams.get('src');
     if (!src) {
       var ical = url.pathname.match(/\/calendar\/ical\/([^/]+)/);
@@ -35,12 +43,36 @@
       }
     }
     if (src) return buildEmbed(src);
-    if (url.pathname.indexOf('/calendar/embed') === -1) return '';
-    url.searchParams.set('mode', 'MONTH');
-    url.searchParams.set('ctz', 'Asia/Seoul');
-    url.searchParams.set('hl', 'ko');
-    url.searchParams.set('showTitle', '0');
-    return url.toString();
+    return '';
+  }
+
+  function defaultEmbedSrc(settings) {
+    var list = settings && settings.calendars;
+    if (!list || !list.length) return '';
+    var query = [
+      'mode=MONTH',
+      'ctz=Asia%2FSeoul',
+      'hl=ko',
+      'showTitle=0',
+      'showPrint=0'
+    ];
+    list.forEach(function (cal) {
+      if (!cal || !cal.id) return;
+      query.push('src=' + encodeURIComponent(cal.id));
+      if (cal.color) query.push('color=' + encodeURIComponent('#' + String(cal.color).replace(/^#/, '')));
+    });
+    return 'https://calendar.google.com/calendar/embed?' + query.join('&');
+  }
+
+  function activeEmbed(data, settings) {
+    if (data.embedHidden) return { src: '', kind: 'off' };
+    var custom = String(data.embed || '').trim();
+    if (custom) {
+      var parsed = googleEmbedSrc(custom);
+      if (parsed) return { src: parsed, kind: 'custom' };
+    }
+    var fallback = defaultEmbedSrc(settings);
+    return fallback ? { src: fallback, kind: 'default' } : { src: '', kind: 'off' };
   }
 
   function buildEmbed(id) {
@@ -196,7 +228,8 @@
           }).join('') +
           '</select><button type="submit" class="btn small">저장</button></form></div></div>';
       }).join('');
-      var src = googleEmbedSrc(d.embed);
+      var embed = activeEmbed(d, ctx.settings);
+      var src = embed.src;
       el.innerHTML =
         '<div class="cal-head"><h3>' + title + '</h3><div class="actions">' +
         '<button type="button" class="btn small" data-action="prev">이전 달</button>' +
@@ -215,12 +248,19 @@
         '<button type="submit" class="btn solid">일정 추가</button></form></section>' +
         '<section class="block"><h3>구글 캘린더</h3>' +
         (src
-          ? '<iframe class="gcal" title="구글 캘린더 월간 보기" src="' + ctx.h(src) + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
-            '<div class="actions"><button type="button" class="btn quiet" data-action="clear-embed">연결 지우기</button></div>'
-          : '<form data-form="embed"><label class="field"><span>삽입 코드, 주소, 또는 캘린더 ID</span>' +
+          ? '<iframe class="gcal" title="구글 캘린더 월간 보기" src="' + ctx.h(src) + '" loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe>' +
+            '<p class="hint">비공개 캘린더는 centerraum2 구글 계정으로 로그인한 브라우저에서만 보여요.</p>' +
+            '<div class="actions"><button type="button" class="btn quiet" data-action="clear-embed">연결 지우기</button></div>' +
+            '<details><summary>다른 캘린더로 바꾸기</summary>' +
+            '<form data-form="embed"><label class="field"><span>삽입 코드, 주소, 또는 캘린더 ID</span>' +
             '<input type="text" name="embed" placeholder="iframe 코드나 calendar.google.com 주소"></label>' +
-            '<button type="submit" class="btn">연결</button></form>') +
-        '<details><summary>연결하는 법</summary><p class="hint">구글 캘린더 → 설정 → 캘린더 통합의 삽입 코드를 붙여 넣습니다. 캘린더 ID만 넣어도 됩니다. 화면은 월간 보기로 열리고, 연결 정보는 이 브라우저에만 남습니다. 공개로 둔 캘린더만 다른 화면에서도 보입니다.</p></details></section>' +
+            '<button type="submit" class="btn">이 주소로 바꾸기</button></form></details>'
+          : '<p class="hint">비공개 캘린더는 centerraum2 구글 계정으로 로그인한 브라우저에서만 보여요.</p>' +
+            '<form data-form="embed"><label class="field"><span>삽입 코드, 주소, 또는 캘린더 ID</span>' +
+            '<input type="text" name="embed" placeholder="iframe 코드나 calendar.google.com 주소"></label>' +
+            '<button type="submit" class="btn">연결</button></form>' +
+            '<div class="actions"><button type="button" class="btn quiet" data-action="restore-embed">기본 캘린더 다시 보기</button></div>') +
+        '</section>' +
         '<section class="block"><h3>ics 가져오기</h3>' +
         '<p class="hint">구글 캘린더에서 내려받은 .ics 파일을 읽습니다. 반복 일정은 첫 일정만 가져옵니다. 가져온 일정 ' + d.ics.length + '개.</p>' +
         '<div class="actions"><label class="btn" for="ics-file">파일 선택<input id="ics-file" type="file" accept=".ics,text/calendar" hidden></label>' +
@@ -255,8 +295,14 @@
             ctx.save(d);
           } else if (action === 'clear-embed') {
             d.embed = '';
+            d.embedHidden = true;
             ctx.save(d);
-            ctx.toast('캘린더 연결을 지웠습니다.');
+            ctx.toast('구글 캘린더를 숨겼습니다.');
+          } else if (action === 'restore-embed') {
+            d.embed = '';
+            d.embedHidden = false;
+            ctx.save(d);
+            ctx.toast('기본 캘린더를 다시 열었습니다.');
           } else if (action === 'clear-ics') {
             if (!window.confirm('가져온 일정을 모두 지울까요?')) return;
             d.ics = [];
@@ -299,6 +345,7 @@
               return;
             }
             d.embed = raw;
+            d.embedHidden = false;
             ctx.save(d);
             ctx.toast('캘린더를 연결했습니다. 월간 보기로 엽니다.');
           }
