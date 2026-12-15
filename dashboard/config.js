@@ -8,7 +8,7 @@
  * 화면의 [모듈]에서 바꾼 순서·크기·끄기는 그 브라우저에만 저장됩니다.
  */
 window.DASHBOARD_CONFIG = {
-  version: 2,
+  version: 3,
   title: '라움의 대시보드',
   profile: { name: '윤희정', role: '라움 센터장' },
   modules: [

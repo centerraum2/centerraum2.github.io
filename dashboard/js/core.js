@@ -8,6 +8,7 @@
   var cache = {};
   var layoutCache = null;
   var toastTimer = null;
+  var sectionObserver = null;
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -341,6 +342,84 @@
     }
   }
 
+  var ICONS = {
+    calendar: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/>',
+    daily: '<rect x="6" y="3.5" width="12" height="17" rx="2"/><path d="M9 3.5h6v2.5H9zM9 11h6M9 15h4"/>',
+    weekly: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3.5v3M16 3.5v3M4 10h16M8 14h2.5M12.5 14h3.5"/>',
+    todo: '<rect x="4.5" y="4.5" width="15" height="15" rx="2"/><path d="M8 12.2l2.4 2.4L16.2 9"/>',
+    counselors: '<circle cx="9" cy="9" r="2.4"/><circle cx="16" cy="10" r="1.8"/><path d="M4.8 18.2c.5-2.3 2.2-3.6 4.2-3.6s3.7 1.3 4.2 3.6M13.6 14.7c1.3-.4 2.6.1 3.4 1.3.5.7.8 1.5.9 2.2"/>',
+    meetings: '<path d="M7 4.5h8.2A1.8 1.8 0 0 1 17 6.3V19l-2.8-1.8H7A1.8 1.8 0 0 1 5.2 15.4V6.3A1.8 1.8 0 0 1 7 4.5z"/><path d="M8.5 9h6M8.5 12.5h3.5"/>',
+    revenue: '<path d="M4.5 19.5h15M7.5 19.5v-6M12 19.5V8M16.5 19.5v-8"/>',
+    lectures: '<rect x="3.5" y="4.5" width="17" height="11" rx="1.5"/><path d="M12 15.5v3.5M8.5 19h7"/>',
+    links: '<path d="M8.2 4.5h7.6a1 1 0 0 1 1 1V19.5l-4.8-2.8-4.8 2.8V5.5a1 1 0 0 1 1-1z"/>',
+    memo: '<path d="M7 4h7.2L18 7.8V19a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M14 4v4h4M9 13h6M9 16.5h4"/>'
+  };
+
+  function iconSvg(id) {
+    var body = ICONS[id] || ICONS.memo;
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+
+  function tile(id) {
+    return '<span class="tile" data-hue="' + escapeHtml(id) + '">' + iconSvg(id) + '</span>';
+  }
+
+  function enabledModules() {
+    var list = [];
+    getLayout().forEach(function (item) {
+      if (!item.on || !registry[item.id]) return;
+      list.push({ id: item.id, title: registry[item.id].title });
+    });
+    return list;
+  }
+
+  function navMarkup(items) {
+    return items.map(function (item) {
+      return '<a class="nav-link" href="#mod-' + escapeHtml(item.id) + '" data-jump="' + escapeHtml(item.id) + '">' +
+        tile(item.id) + '<span>' + escapeHtml(item.title) + '</span></a>';
+    }).join('');
+  }
+
+  function setCurrent(id) {
+    document.querySelectorAll('.nav-link').forEach(function (link) {
+      var on = link.getAttribute('data-jump') === id;
+      link.classList.toggle('is-current', on);
+      if (on) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    });
+    var row = document.getElementById('chip-nav');
+    var chip = row && row.querySelector('.nav-link.is-current');
+    if (chip) {
+      var left = chip.offsetLeft - 8;
+      if (left < row.scrollLeft || left > row.scrollLeft + row.clientWidth - chip.offsetWidth) {
+        row.scrollLeft = Math.max(0, left - 12);
+      }
+    }
+  }
+
+  function paintNav() {
+    var items = enabledModules();
+    var html = navMarkup(items);
+    var side = document.getElementById('side-nav');
+    var chips = document.getElementById('chip-nav');
+    if (side) side.innerHTML = html;
+    if (chips) chips.innerHTML = html;
+    if (items.length) setCurrent(items[0].id);
+  }
+
+  function watchSections() {
+    if (sectionObserver) sectionObserver.disconnect();
+    if (typeof IntersectionObserver !== 'function') return;
+    sectionObserver = new IntersectionObserver(function (entries) {
+      var visible = entries.filter(function (entry) { return entry.isIntersecting; })
+        .sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; })[0];
+      if (visible) setCurrent(visible.target.getAttribute('data-module'));
+    }, { rootMargin: '-15% 0px -55% 0px', threshold: [0.15, 0.4, 0.7] });
+    document.querySelectorAll('.card[data-module]').forEach(function (card) {
+      sectionObserver.observe(card);
+    });
+  }
+
   function paintGrid() {
     var root = document.getElementById('modules');
     if (!root) return;
@@ -349,16 +428,18 @@
     layout.forEach(function (item) {
       if (!item.on || !registry[item.id]) return;
       var mod = registry[item.id];
-      html += '<article class="card" id="mod-' + escapeHtml(item.id) + '" data-module="' + escapeHtml(item.id) + '" data-size="' + (item.size === 'full' ? 'full' : 'half') + '">';
-      html += '<header class="card-head"><h2>' + escapeHtml(mod.title) + '</h2>';
+      html += '<article class="card" id="mod-' + escapeHtml(item.id) + '" data-module="' + escapeHtml(item.id) + '" data-hue="' + escapeHtml(item.id) + '" data-size="' + (item.size === 'full' ? 'full' : 'half') + '">';
+      html += '<header class="card-head">' + tile(item.id) + '<div class="card-titles"><h2>' + escapeHtml(mod.title) + '</h2>';
       if (mod.description) html += '<p>' + escapeHtml(mod.description) + '</p>';
-      html += '</header><div class="card-body"></div></article>';
+      html += '</div></header><div class="card-body"></div></article>';
     });
     if (!html) html = '<p class="empty">켜 둔 모듈이 없습니다. 모듈에서 다시 켤 수 있습니다.</p>';
     root.innerHTML = html;
     layout.forEach(function (item) {
       if (item.on && registry[item.id]) renderModule(item.id);
     });
+    paintNav();
+    watchSections();
     paintNext();
   }
 
@@ -370,7 +451,7 @@
       var mod = registry[item.id];
       if (!mod) return '';
       return '<li class="mod-row">' +
-        '<span class="mod-name">' + escapeHtml(mod.title) + '</span>' +
+        '<span class="mod-name">' + tile(item.id) + '<span>' + escapeHtml(mod.title) + '</span></span>' +
         '<span class="mod-controls">' +
         '<button type="button" class="btn small' + (item.on ? ' on' : '') + '" data-layout="toggle" data-id="' + escapeHtml(item.id) + '" aria-pressed="' + (item.on ? 'true' : 'false') + '">' + (item.on ? '켜짐' : '꺼짐') + '</button>' +
         '<button type="button" class="btn small" data-layout="size" data-id="' + escapeHtml(item.id) + '">' + (item.size === 'full' ? '한 줄' : '반 칸') + '</button>' +
@@ -423,6 +504,21 @@
   }
 
   function bindChrome() {
+    function jumpTo(event) {
+      var link = event.target.closest('[data-jump]');
+      if (!link) return;
+      event.preventDefault();
+      var id = link.getAttribute('data-jump');
+      var card = document.getElementById('mod-' + id);
+      if (!card) return;
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      setCurrent(id);
+    }
+    var sideNav = document.getElementById('side-nav');
+    var chipNav = document.getElementById('chip-nav');
+    if (sideNav) sideNav.addEventListener('click', jumpTo);
+    if (chipNav) chipNav.addEventListener('click', jumpTo);
     document.getElementById('open-modules').addEventListener('click', function () {
       fillModuleDialog();
       var dlg = document.getElementById('dlg-modules');

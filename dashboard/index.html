@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="theme-color" content="#F6F1E7">
+  <meta name="theme-color" content="#FBE9EC">
   <title>라움의 대시보드</title>
   <meta name="description" content="심리상담센터 라움의 운영 대시보드. 기록은 이 브라우저에만 남습니다.">
   <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
@@ -12,7 +12,9 @@
 </head>
 <body>
   <a class="skip" href="#modules">본문으로 건너뛰기</a>
-  <div class="wrap">
+  <div class="shell">
+    <nav id="side-nav" class="side" aria-label="모듈 바로가기"></nav>
+    <div class="wrap">
     <header class="top">
       <div class="top-inner">
         <div class="identity">
@@ -34,6 +36,8 @@
       </div>
     </header>
 
+    <nav id="chip-nav" class="chip-row" aria-label="모듈 바로가기"></nav>
+
     <p class="notice">이 화면의 기록은 지금 이 브라우저에만 남습니다. 컴퓨터와 휴대폰을 오가려면 백업 파일로 옮겨 주세요. 내담자의 이름, 연락처, 상담 내용은 적지 마세요.</p>
 
     <main id="modules" class="grid"></main>
@@ -42,6 +46,7 @@
       <p>심리상담센터 라움 · 김해점 · 동탄점</p>
       <p>적어 둔 내용은 서버에 올라가지 않습니다.</p>
     </footer>
+    </div>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
