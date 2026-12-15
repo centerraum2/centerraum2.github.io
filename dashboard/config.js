@@ -8,22 +8,23 @@
  * 화면의 [모듈]에서 바꾼 순서·크기·끄기는 그 브라우저에만 저장됩니다.
  */
 window.DASHBOARD_CONFIG = {
-  version: 1,
+  version: 2,
   title: '라움의 대시보드',
   profile: { name: '윤희정', role: '라움 센터장' },
   modules: [
     {
-      id: 'weather',
+      id: 'calendar',
       on: true,
       size: 'full',
       settings: {
-        places: [
-          { name: '화성 동탄', lat: 37.168, lon: 127.1058 },
-          { name: '경남 김해', lat: 35.2348, lon: 128.8424 }
+        // 브라우저에 따로 저장한 연결이 없으면 이 캘린더들을 한 달력에 함께 보여 줍니다.
+        calendars: [
+          { id: 'centerraum2@gmail.com', color: '7A6A4F' },
+          { id: '39ca81b095e39c90e720d3551773c3a0b2b233eb0c24b5eb6772b374c0f0c5bf@group.calendar.google.com', color: 'A0703C' },
+          { id: 'ko.south_korea#holiday@group.v.calendar.google.com', color: '6E8B74' }
         ]
       }
     },
-    { id: 'calendar', on: true, size: 'full' },
     { id: 'daily', on: true, size: 'full' },
     { id: 'weekly', on: true, size: 'full' },
     { id: 'todo', on: true, size: 'half' },

@@ -62,7 +62,7 @@ body {
   color-scheme: light;
 }
 
-h1, h2, h3, .temp, .stat b, time#today-date {
+h1, h2, h3, .stat b, time#today-date {
   font-family: var(--serif);
   font-weight: 400;
   letter-spacing: -0.02em;
@@ -372,53 +372,7 @@ label.check { display: flex; gap: 8px; align-items: flex-start; }
 
 input[type="checkbox"] { accent-color: var(--olive); width: 18px; height: 18px; margin-top: 3px; flex: 0 0 auto; }
 
-.card-body, .weather-grid, .place, .split > *, .block { min-width: 0; }
-
-.weather-grid { display: grid; gap: 8px; }
-
-.place + .place { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 8px; }
-
-.place-name {
-  margin: 0;
-  font-size: 13px;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-
-.temp {
-  margin: 6px 0 4px;
-  font-size: clamp(3rem, 8vw, 4.25rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.hours {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px 8px;
-  margin-top: 12px;
-}
-
-.hour {
-  min-width: 0;
-  text-align: center;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.hour b { display: block; color: var(--ink); font-weight: 500; font-size: 15px; }
-
-.day3 {
-  display: grid;
-  grid-template-columns: 4.2rem minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: baseline;
-  padding: 7px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-}
-
-.day3 span:last-child { color: var(--muted); text-align: right; }
+.card-body, .split > *, .block { min-width: 0; }
 
 .cal-head {
   display: flex;
@@ -487,7 +441,14 @@ input[type="checkbox"] { accent-color: var(--olive); width: 18px; height: 18px; 
 
 .cal-label { display: none; margin: 2px 0 0; font-size: 11px; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
-.gcal { width: 100%; height: 420px; border: 1px solid var(--line); background: var(--bg); }
+.gcal {
+  width: 100%;
+  height: 70vh;
+  min-height: 480px;
+  max-height: 760px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
 
 .history button {
   display: block;
@@ -581,7 +542,7 @@ summary:hover { color: var(--ink); }
 
 .month-edit h3 { margin: 0 0 8px; font-size: 1rem; }
 
-.week-scroll, .hours, .link-row, .person-row, .form-line, .item-main, .field {
+.week-scroll, .link-row, .person-row, .form-line, .item-main, .field {
   min-width: 0;
 }
 
@@ -727,13 +688,10 @@ code { font-family: inherit; border-bottom: 1px solid var(--line); }
 
 @media (min-width: 720px) {
   .card { padding: 28px 28px 24px; }
-  .weather-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
-  .place + .place { border-top: 0; padding-top: 0; margin-top: 0; border-left: 1px solid var(--line); padding-left: 28px; }
   .split { grid-template-columns: 1fr 1fr; gap: 28px; }
   .split > * + * { border-top: 0; padding-top: 0; border-left: 1px solid var(--line); padding-left: 28px; }
   .cal-day { min-height: 86px; padding: 6px; }
   .cal-label { display: block; }
-  .gcal { height: 560px; }
   .person-row { grid-template-columns: 1.4fr 0.8fr auto auto auto auto; align-items: center; }
   .person-row .field { grid-column: auto; }
   .form-line.meet { grid-template-columns: 1.2fr 0.8fr 0.8fr; }
